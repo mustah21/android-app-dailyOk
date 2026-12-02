@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -40,6 +41,8 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -52,6 +55,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -80,6 +84,7 @@ fun SettingsRoute(
         onInactivityHoursChange = viewModel::onInactivityHoursChange,
         onWakeTimeChange = viewModel::onWakeTimeChange,
         onBedTimeChange = viewModel::onBedTimeChange,
+        onNightModeChange = viewModel::onNightModeChange,
         onAddContact = viewModel::onAddContact,
         onEditContact = viewModel::onEditContact,
         onDeleteContact = viewModel::onDeleteContact,
@@ -100,6 +105,7 @@ fun SettingsScreen(
     onInactivityHoursChange: (Int) -> Unit,
     onWakeTimeChange: (LocalTime) -> Unit = {},
     onBedTimeChange: (LocalTime) -> Unit = {},
+    onNightModeChange: (Boolean) -> Unit = {},
     onAddContact: () -> Unit,
     onEditContact: (String) -> Unit,
     onDeleteContact: (String) -> Unit,
@@ -142,6 +148,46 @@ fun SettingsScreen(
                 .padding(horizontal = 24.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
+            // Appearance: night mode
+            Card(
+                shape = Corner,
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 64.dp)
+                        .toggleable(
+                            value = state.nightMode,
+                            role = Role.Switch,
+                            onValueChange = onNightModeChange,
+                        )
+                        .padding(horizontal = 20.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Column(Modifier.weight(1f).padding(end = 12.dp)) {
+                        Text("Night mode", style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            "Dark grey background for easier viewing at night",
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Switch(
+                        checked = state.nightMode,
+                        onCheckedChange = null,
+                        colors = SwitchDefaults.colors(
+                            checkedThumbColor = Color.White,
+                            checkedTrackColor = ForestGreen,
+                            uncheckedThumbColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            uncheckedTrackColor = MaterialTheme.colorScheme.surface,
+                            uncheckedBorderColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        ),
+                    )
+                }
+            }
             // My day: wake up and bed time (see RoutineSection.kt)
             RoutineSection(
                 wakeTime = state.wakeTime,
