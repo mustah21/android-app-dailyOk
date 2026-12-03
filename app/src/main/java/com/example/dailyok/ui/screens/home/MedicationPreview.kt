@@ -30,9 +30,6 @@ import java.time.LocalTime
 
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CardDefaults
-import androidx.compose.ui.graphics.Color
-import com.example.dailyok.ui.theme.ForestGreen
-import com.example.dailyok.ui.theme.SecondaryText
 
 /**
  * Home screen: the next medicines to take. Doses that are due have an "I took it" button.
@@ -48,7 +45,7 @@ fun MedicationPreview(
     Card(
         onClick = onOpen,
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
         modifier = modifier.fillMaxWidth(),
     ) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -64,7 +61,7 @@ fun MedicationPreview(
                 ) {
                     Text(
                         "See all",
-                        color = ForestGreen,
+                        color = DailyOkTheme.status.allWell,
                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
                     )
                 }
@@ -73,7 +70,7 @@ fun MedicationPreview(
                 Text(
                     "No medicines added yet. Add your first one.",
                     style = MaterialTheme.typography.bodyLarge,
-                    color = SecondaryText
+                    color = DailyOkTheme.status.secondaryText
                 )
             }
             doses.forEachIndexed { i, dose ->
