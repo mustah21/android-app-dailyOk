@@ -1,5 +1,6 @@
 # android-app-project
 [View Trello Board](https://trello.com/b/2uEvflKy/title-here)
+[DailyOK in Finland Feasibility and Regulatory Assessment.pdf](https://github.com/user-attachments/files/35769400/DailyOK.in.Finland.Feasibility.and.Regulatory.Assessment.1.pdf)(Warning: This is a course project prototype. Automatic SMS alerts do not work. Do not rely on it for anyone's safety.)
 ## Design
 
 ### Principles
