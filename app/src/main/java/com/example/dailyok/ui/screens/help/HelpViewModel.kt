@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.dailyok.data.UserManager
+import com.example.dailyok.platform.location.LastKnownLocation
 import com.example.dailyok.platform.sms.SmsAlertSender
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -38,7 +39,7 @@ class HelpViewModel(
             SmsAlertSender.sendHelpRequest(
                 context = appContext,
                 contacts = phones,
-                lastLocation = null,  // location not yet implemented
+                lastLocation = LastKnownLocation.forSms(appContext),  // Google Maps link, or null if unknown
             )
             _state.update { it.copy(sending = false, helpSent = true) }
         }

@@ -23,6 +23,10 @@
     <!-- SMS alerts to emergency contacts when there is no check-in response or when help is requested -->
     <uses-permission android:name="android.permission.SEND_SMS" />
 
+    <!-- Last known location, sent as a Google Maps link in the alert SMS -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+
     <application
         android:name=".DailyOkApp"
         android:allowBackup="true"
