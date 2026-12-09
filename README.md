@@ -605,12 +605,6 @@ These come from reading the code. They matter if you plan to take this beyond a 
 3. **"Real" timings are applied to the UI only.** `CheckScheduler` schedules the prompt and alarm timeout alarms from `DemoSettings.current().promptSeconds/alarmSeconds` directly, while `CheckInHost` uses `DemoConfig.timings` (10 min / 15 min when demo mode is off). With demo mode off, the stored step can advance on the slider values (default 15 s / 30 s) while the UI assumes 10 min / 15 min.
 4. **Emergency number 112 is never dialled.** `HelpChain` ends with an `EmergencyHandler("112")`, but only `contactsInOrder()` is used (to order contacts). No call intent or `CALL_PHONE` permission exists.
 
-**Contacts**
-
-5. **Two contact stores.** The real SMS paths (`HelpViewModel`, `MainActivity`) and Settings use DataStore (`UserManager`, two slots with ids `"1"` and `"2"`). `HelpRequester`, `CheckNotifier.showHelpSent()` and the names shown by `CheckInHost` read `CheckStore.contacts()` (SharedPreferences), which returns the sample contacts *Anna (daughter)* and *Matti (neighbour)* when nothing was saved there.
-6. **Reordering contacts is not persisted to the store used for SMS.** `onMoveContact` saves only to `CheckStore`; `UserManager.contactsFlow` always lists slot 1 then slot 2.
-7. **Effective limit of two contacts.** "Add contact" with both slots filled overwrites slot 2.
-
 **Onboarding and UI**
 
 8. Onboarding says "Step 1 of 2" but there is no second step, and the `contacts` route is an empty stub. New users have no contacts in DataStore until they add them in Settings. Meanwhile the alarm and help-sent screens take their names from `CheckStore.contacts()`, so they show the sample names Anna and Matti (the "Contact 1" / "Contact 2" fallback in `MainActivity` is effectively never reached).
