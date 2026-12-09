@@ -37,7 +37,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.dailyok.R
-import com.example.dailyok.ui.theme.DailyOkTheme
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -50,7 +49,9 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SwitchDefaults
 import com.example.dailyok.ui.theme.ForestGreen
 import com.example.dailyok.ui.theme.HelpRed
+import com.example.dailyok.ui.theme.MainText
 import com.example.dailyok.ui.theme.MintBg
+import com.example.dailyok.ui.theme.SecondaryText
 import com.example.dailyok.ui.theme.SubtleBorder
 
 @Composable
@@ -65,7 +66,7 @@ fun HomeHeader(
         Text(
             text = LocalDate.now().format(DateTimeFormatter.ofPattern("EEE d MMM")),
             fontSize = 18.sp,
-            color = DailyOkTheme.status.secondaryText,
+            color = SecondaryText,
             fontWeight = FontWeight.Medium,
             modifier = Modifier.weight(1f)
         )
@@ -77,7 +78,7 @@ fun HomeHeader(
             Icon(
                 imageVector = Icons.Filled.Settings,
                 contentDescription = "Settings",
-                tint = DailyOkTheme.status.secondaryText,
+                tint = SecondaryText,
                 modifier = Modifier.size(28.dp)
             )
         }
@@ -90,23 +91,24 @@ fun DailyCheckIn(
     lastActiveText: String,
     onOkClick: () -> Unit
 ) {
-    Box(
+    Column(
         modifier = Modifier.fillMaxWidth(),
-        contentAlignment = Alignment.Center
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        // Outer mint circle
+        // Outer circle
         Box(
             modifier = Modifier
                 .size(210.dp)
-                .background(DailyOkTheme.status.allWellLight, CircleShape),
+                .background(if (canPressOk) MintBg else SubtleBorder.copy(alpha = 0.3f), CircleShape),
             contentAlignment = Alignment.Center
         ) {
-            // Inner forest green circle
+            // Inner circle
             Box(
                 modifier = Modifier
                     .size(170.dp)
-                    .background(ForestGreen, CircleShape)
-                    .then(if (canPressOk) Modifier.clickable(onClick = onOkClick) else Modifier),
+                    .background(if (canPressOk) ForestGreen else SubtleBorder, CircleShape)
+                    .clickable(enabled = canPressOk, onClick = onOkClick),
                 contentAlignment = Alignment.Center
             ) {
                 Column(
@@ -116,21 +118,28 @@ fun DailyCheckIn(
                     Icon(
                         imageVector = Icons.Filled.Check,
                         contentDescription = null,
-                        tint = Color.White,
+                        tint = if (canPressOk) Color.White else SecondaryText,
                         modifier = Modifier.size(48.dp)
                     )
                     Text(
-                        text = "I'm OK",
+                        text = if (canPressOk) "I'm OK" else "All good!",
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color.White
+                        color = if (canPressOk) Color.White else SecondaryText
                     )
                 }
             }
         }
+
+        if (!canPressOk && lastActiveText.isNotEmpty()) {
+            Text(
+                text = lastActiveText,
+                fontSize = 16.sp,
+                color = SecondaryText
+            )
+        }
     }
 }
-
 @Composable
 fun StatusBanner(
     title: String,
@@ -158,13 +167,13 @@ fun StatusBanner(
             text = title,
             fontSize = 24.sp,
             fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface
+            color = MainText
         )
 
         Text(
             text = subtitle,
             fontSize = 16.sp,
-            color = DailyOkTheme.status.secondaryText
+            color = SecondaryText
         )
     }
 }
@@ -178,7 +187,7 @@ fun NeedHelpButton(
         shape = RoundedCornerShape(16.dp),
         border = BorderStroke(1.5.dp, HelpRed),
         colors = ButtonDefaults.outlinedButtonColors(
-            containerColor = MaterialTheme.colorScheme.surface,
+            containerColor = Color.White,
             contentColor = HelpRed
         ),
         modifier = Modifier
@@ -226,7 +235,7 @@ fun PauseSwitch(
         Text(
             text = stringResource(R.string.PAUSE_FOR_HOLIDAYS),
             fontSize = 18.sp,
-            color = MaterialTheme.colorScheme.onBackground,
+            color = MainText,
             modifier = Modifier.weight(1f)
         )
 
