@@ -223,7 +223,10 @@ fun TookItButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
 
 @Composable
 private fun MedicationCard(med: Medication, onEdit: () -> Unit, onDelete: () -> Unit) {
-    Card(Modifier.fillMaxWidth()) {
+    Card(
+        Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+    ) {
         Row(
             modifier = Modifier.padding(start = 16.dp, top = 8.dp, bottom = 8.dp, end = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -244,7 +247,10 @@ private fun MedicationCard(med: Medication, onEdit: () -> Unit, onDelete: () -> 
 
 @Composable
 private fun HistoryDayCard(day: MedicationDay) {
-    Card(Modifier.fillMaxWidth()) {
+    Card(
+        Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+    ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(day.date.dayLabel(), style = MaterialTheme.typography.titleMedium)
             Text("${day.takenCount} of ${day.doses.size} taken", style = MaterialTheme.typography.bodyLarge)

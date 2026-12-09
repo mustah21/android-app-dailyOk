@@ -31,13 +31,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.dailyok.ui.theme.ForestGreen
-import com.example.dailyok.ui.theme.MainText
-import com.example.dailyok.ui.theme.SecondaryText
+import com.example.dailyok.ui.theme.DailyOkTheme
 import java.time.LocalTime
 
 @Composable
@@ -53,14 +50,14 @@ fun RoutineSection(
 
     Card(
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(
             modifier = Modifier.padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Text("My day", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = MainText)
+            Text("My day", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
             TimeRow("I usually wake up at", wakeTime) { editing = "wake" }
             TimeRow("I usually go to bed at", bedTime) { editing = "bed" }
             if (error != null) {
@@ -69,7 +66,7 @@ fun RoutineSection(
             Text(
                 "We don't check on you while you sleep.",
                 fontSize = 15.sp,
-                color = SecondaryText,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
@@ -88,14 +85,14 @@ fun RoutineSection(
 private fun TimeRow(label: String, time: LocalTime, onChange: () -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text(label, fontSize = 16.sp, color = SecondaryText)
-            Text(time.hm(), fontSize = 24.sp, fontWeight = FontWeight.Bold, color = MainText)
+            Text(label, fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(time.hm(), fontSize = 24.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
         }
         Box(
             modifier = Modifier
                 .clip(RoundedCornerShape(14.dp))
-                .border(BorderStroke(1.dp, ForestGreen), RoundedCornerShape(14.dp))
-                .background(Color.White)
+                .border(BorderStroke(1.dp, DailyOkTheme.status.allWell), RoundedCornerShape(14.dp))
+                .background(MaterialTheme.colorScheme.surfaceVariant)
                 .clickable(
                     indication = null,
                     interactionSource = remember { MutableInteractionSource() }
@@ -103,7 +100,7 @@ private fun TimeRow(label: String, time: LocalTime, onChange: () -> Unit) {
                 .padding(horizontal = 20.dp, vertical = 10.dp),
             contentAlignment = Alignment.Center
         ) {
-            Text("Change", fontWeight = FontWeight.Bold, color = ForestGreen, fontSize = 15.sp)
+            Text("Change", fontWeight = FontWeight.Bold, color = DailyOkTheme.status.allWell, fontSize = 15.sp)
         }
     }
 }

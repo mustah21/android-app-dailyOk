@@ -57,7 +57,8 @@ data class SettingsUiState(
     val bedTime: LocalTime = LocalTime.of(22, 0),
     val morningCheckTime: LocalTime = LocalTime.of(10, 0),
     val routineError: String? = null,
-    val draft: ContactDraft? = null,
+    val nightMode: Boolean = false,
+    val draft: ContactDraft? = null,          // non-null = dialog is open
     val activity: List<ActivityDay> = emptyList(),
     )
 
@@ -87,8 +88,12 @@ class SettingsViewModel(
                     _state.update { it.copy(contacts = contactList) }
                 }
             }
+            viewModelScope.launch {
+                manager.nightModeFlow.collect { enabled ->
+                    _state.update { it.copy(nightMode = enabled) }
+                }
+            }
         }
-
         appContext?.let { ctx ->
             viewModelScope.launch {
                 AppDatabase.get(ctx).activityEventDao().observeLatest()
@@ -96,7 +101,15 @@ class SettingsViewModel(
                     .collect { days -> _state.update { it.copy(activity = days) } }
             }
         }
+    }
 
+    fun onNightModeChange(enabled: Boolean) {
+        _state.update { it.copy(nightMode = enabled) }
+        userManager?.let { manager ->
+            viewModelScope.launch {
+                manager.setNightMode(enabled)
+            }
+        }
     }
 
     // Inactivity period

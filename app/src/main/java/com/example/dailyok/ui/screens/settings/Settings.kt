@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -40,6 +41,8 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -52,15 +55,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.dailyok.ui.theme.ForestGreen
-import com.example.dailyok.ui.theme.MainText
-import com.example.dailyok.ui.theme.SecondaryText
+import com.example.dailyok.ui.theme.DailyOkTheme
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -80,6 +82,7 @@ fun SettingsRoute(
         onInactivityHoursChange = viewModel::onInactivityHoursChange,
         onWakeTimeChange = viewModel::onWakeTimeChange,
         onBedTimeChange = viewModel::onBedTimeChange,
+        onNightModeChange = viewModel::onNightModeChange,
         onAddContact = viewModel::onAddContact,
         onEditContact = viewModel::onEditContact,
         onDeleteContact = viewModel::onDeleteContact,
@@ -100,6 +103,7 @@ fun SettingsScreen(
     onInactivityHoursChange: (Int) -> Unit,
     onWakeTimeChange: (LocalTime) -> Unit = {},
     onBedTimeChange: (LocalTime) -> Unit = {},
+    onNightModeChange: (Boolean) -> Unit = {},
     onAddContact: () -> Unit,
     onEditContact: (String) -> Unit,
     onDeleteContact: (String) -> Unit,
@@ -111,16 +115,16 @@ fun SettingsScreen(
     demoSection: @Composable () -> Unit = {},
 ) {
     Scaffold(
-        containerColor = Color(0xFFF8F5EE),
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color(0xFFF8F5EE)),
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
                 title = {
                     Text(
                         text = "Settings",
                         fontSize = 24.sp,
                         fontWeight = FontWeight.Bold,
-                        color = MainText,
+                        color = MaterialTheme.colorScheme.onBackground,
                     )
                 },
                 navigationIcon = {
@@ -128,7 +132,7 @@ fun SettingsScreen(
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Back",
-                            tint = MainText,
+                            tint = MaterialTheme.colorScheme.onBackground,
                         )
                     }
                 },
@@ -142,6 +146,46 @@ fun SettingsScreen(
                 .padding(horizontal = 24.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
+            // Appearance: night mode
+            Card(
+                shape = Corner,
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 64.dp)
+                        .toggleable(
+                            value = state.nightMode,
+                            role = Role.Switch,
+                            onValueChange = onNightModeChange,
+                        )
+                        .padding(horizontal = 20.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Column(Modifier.weight(1f).padding(end = 12.dp)) {
+                        Text("Night mode", style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            "Dark grey background for easier viewing at night",
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Switch(
+                        checked = state.nightMode,
+                        onCheckedChange = null,
+                        colors = SwitchDefaults.colors(
+                            checkedThumbColor = Color.White,
+                            checkedTrackColor = DailyOkTheme.status.allWell,
+                            uncheckedThumbColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            uncheckedTrackColor = MaterialTheme.colorScheme.surface,
+                            uncheckedBorderColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        ),
+                    )
+                }
+            }
             // My day: wake up and bed time (see RoutineSection.kt)
             RoutineSection(
                 wakeTime = state.wakeTime,
@@ -155,18 +199,23 @@ fun SettingsScreen(
             // Inactivity period card
             Card(
                 shape = Corner,
-                colors = CardDefaults.cardColors(containerColor = Color.White),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Column(
                     modifier = Modifier.padding(20.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Text("Daytime inactivity period", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = MainText)
+                    Text(
+                        "Daytime inactivity period",
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
                     Text(
                         "Alert my contacts after ${state.inactivityHours} hours without activity",
                         fontSize = 16.sp,
-                        color = SecondaryText,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Slider(
                         value = state.inactivityHours.toFloat(),
@@ -174,14 +223,14 @@ fun SettingsScreen(
                         valueRange = SettingsViewModel.MIN_HOURS.toFloat()..SettingsViewModel.MAX_HOURS.toFloat(),
                         steps = SettingsViewModel.MAX_HOURS - SettingsViewModel.MIN_HOURS - 1,
                         colors = SliderDefaults.colors(
-                            thumbColor = ForestGreen,
-                            activeTrackColor = ForestGreen,
-                            inactiveTrackColor = Color(0xFFEFECE6),
+                            thumbColor = DailyOkTheme.status.allWell,
+                            activeTrackColor = DailyOkTheme.status.allWell,
+                            inactiveTrackColor = MaterialTheme.colorScheme.background,
                         )
                     )
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text("${SettingsViewModel.MIN_HOURS} h", fontSize = 15.sp, color = SecondaryText)
-                        Text("${SettingsViewModel.MAX_HOURS} h", fontSize = 15.sp, color = SecondaryText)
+                        Text("${SettingsViewModel.MIN_HOURS} h", fontSize = 15.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("${SettingsViewModel.MAX_HOURS} h", fontSize = 15.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
@@ -189,22 +238,22 @@ fun SettingsScreen(
             // Contacts card
             Card(
                 shape = Corner,
-                colors = CardDefaults.cardColors(containerColor = Color.White),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Column(
                     modifier = Modifier.padding(20.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Text("Contacts", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = MainText)
+                    Text("Contacts", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                     Text(
                         "When you press \"I need help\", we ask them in this order.",
                         fontSize = 16.sp,
-                        color = SecondaryText,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     state.contacts.forEachIndexed { index, contact ->
                         Card(
-                            colors = CardDefaults.cardColors(containerColor = Color(0xFFF8F5EE)),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.background),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Row(
@@ -241,8 +290,8 @@ fun SettingsScreen(
                             .fillMaxWidth()
                             .heightIn(min = 52.dp)
                             .clip(RoundedCornerShape(16.dp))
-                            .border(BorderStroke(1.5.dp, ForestGreen), RoundedCornerShape(16.dp))
-                            .background(Color.White)
+                            .border(BorderStroke(1.5.dp, DailyOkTheme.status.allWell), RoundedCornerShape(16.dp))
+                            .background(MaterialTheme.colorScheme.surfaceVariant)
                             .clickable(
                                 indication = null,
                                 interactionSource = remember { MutableInteractionSource() }
@@ -254,13 +303,13 @@ fun SettingsScreen(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.Center
                         ) {
-                            Icon(Icons.Default.Add, contentDescription = null, tint = ForestGreen)
+                            Icon(Icons.Default.Add, contentDescription = null, tint = DailyOkTheme.status.allWell)
                             Spacer(Modifier.width(8.dp))
                             Text(
                                 "Add contact",
                                 fontSize = 16.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = ForestGreen
+                                color = DailyOkTheme.status.allWell
                             )
                         }
                     }
@@ -321,7 +370,10 @@ private fun ActivityLogSection(days: List<ActivityDay>) {
 
     Text("Activity log", style = MaterialTheme.typography.titleLarge)
     days.forEach { day ->
-        Card(Modifier.fillMaxWidth()) {
+        Card(
+            Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+        ) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(day.date.format(dateFormat), style = MaterialTheme.typography.titleMedium)
                 Text(day.summary, style = MaterialTheme.typography.bodyLarge)

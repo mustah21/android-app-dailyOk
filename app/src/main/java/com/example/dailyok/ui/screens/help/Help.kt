@@ -77,7 +77,7 @@ private fun HelpRequestContent(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFFF8F5EE))
+            .background(MaterialTheme.colorScheme.background)
             .padding(24.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -93,14 +93,14 @@ private fun HelpRequestContent(
             text = "I need help",
             fontSize = 32.sp,
             fontWeight = FontWeight.Bold,
-            color = MainText,
+            color = MaterialTheme.colorScheme.onBackground,
             textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(12.dp))
         Text(
             text = "Tap the button below to alert both of your emergency contacts right now.",
             fontSize = 18.sp,
-            color = SecondaryText,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(40.dp))
@@ -137,7 +137,7 @@ private fun HelpSentContent(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFFF8F5EE))
+            .background(MaterialTheme.colorScheme.background)
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -153,20 +153,20 @@ private fun HelpSentContent(
             text = "Help is on the way",
             fontSize = 30.sp,
             fontWeight = FontWeight.Bold,
-            color = MainText,
+            color = MaterialTheme.colorScheme.onBackground,
             textAlign = TextAlign.Center,
         )
         Text(
             text = "We have sent an alert to your emergency contacts.",
             fontSize = 18.sp,
-            color = SecondaryText,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
         Spacer(Modifier.weight(1f))
         Text(
             text = "Pressed by mistake? Tap Cancel and we will tell them you are OK.",
             fontSize = 16.sp,
-            color = SecondaryText,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
         Button(
